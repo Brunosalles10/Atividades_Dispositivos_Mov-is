@@ -50,7 +50,9 @@ export const createProduct = async (req, res) => {
 
   const products = await dataService.readAll();
 
-  // Gerar novo ID
+  // Gerar novo ID (auto-increment) - maior ID atual + 1 para evitar colisões de ID em caso de exclusões.
+  // Se não houver produtos, começar em 1 (IDs positivos)
+  // Exemplo: [1,2,3,5] -> novo ID = 6
   const newId =
     products.length > 0 ? Math.max(...products.map((p) => p.id)) + 1 : 1;
 
@@ -85,23 +87,19 @@ export const createProduct = async (req, res) => {
 export const updateProduct = async (req, res) => {
   const id = Number(req.params.id);
   if (!isPositiveInt(id)) {
-    return res
-      .status(400)
-      .json({
-        success: false,
-        message: "ID inválido. Use um inteiro positivo.",
-      });
+    return res.status(400).json({
+      success: false,
+      message: "ID inválido. Use um inteiro positivo.",
+    });
   }
 
   const payloadErrors = validateUpdateProductPayload(req.body);
   if (payloadErrors.length) {
-    return res
-      .status(400)
-      .json({
-        success: false,
-        message: "Payload inválido.",
-        errors: payloadErrors,
-      });
+    return res.status(400).json({
+      success: false,
+      message: "Payload inválido.",
+      errors: payloadErrors,
+    });
   }
 
   const products = await dataService.readAll();
@@ -145,12 +143,10 @@ export const updateProduct = async (req, res) => {
 export const deleteProduct = async (req, res) => {
   const id = Number(req.params.id);
   if (!isPositiveInt(id)) {
-    return res
-      .status(400)
-      .json({
-        success: false,
-        message: "ID inválido. Use um inteiro positivo.",
-      });
+    return res.status(400).json({
+      success: false,
+      message: "ID inválido. Use um inteiro positivo.",
+    });
   }
 
   const products = await dataService.readAll();
